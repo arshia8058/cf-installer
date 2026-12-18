@@ -34,7 +34,7 @@
 
 | حوزه | قانون |
 |------|-------|
-| کد | ESLint + Prettier، بدون `console.log` در production |
+| کد | سبک فعلی فایل‌ها را حفظ کنید، بدون `console.log` در production |
 | کامیت | `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:` |
 | تست | هر feature جدید حداقل 1 تست vitest |
 | مستندات | README و CHANGELOG را به‌روز کنید |
@@ -44,7 +44,7 @@
 
 ```bash
 # اجرای Worker محلی
-npx wrangler dev --local
+npm run dev   # wrangler dev --config wrangler.backend.toml --local
 
 # تست واحد
 npm test

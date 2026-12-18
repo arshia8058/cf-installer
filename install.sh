@@ -10,7 +10,7 @@ BACKEND="https://cf-installer-backend.cf-installer.workers.dev"
 
 clear 2>/dev/null || true
 echo -e "${C}╔════════════════════════════════════╗${NC}"
-echo -e "${C}║    🔥 CF Installer v7.0.0          ║${NC}"
+echo -e "${C}║    🔥 CF Installer v8.0.0          ║${NC}"
 echo -e "${C}║  Install VPN panels on Workers    ║${NC}"
 echo -e "${C}║  API v1 • Enhanced Security       ║${NC}"
 echo -e "${C}╚════════════════════════════════════╝${NC}"
@@ -25,7 +25,7 @@ if [ ! -t 0 ]; then
     exec </dev/tty
 fi
 
-TOKEN_URL="https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_kv_storage%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22user_details%22%2C%22type%22%3A%22read%22%7D%5D&accountId=*&zoneId=all&name=CF-Installer"
+TOKEN_URL="https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_kv_storage%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22user_details%22%2C%22type%22%3A%22read%22%7D%5D&accountId=*&zoneId=all&name=CF-Installer"
 echo ""
 echo -e "${W}📝 Create an API token:${NC}"
 echo -e "   Open the link below,"
@@ -35,7 +35,7 @@ echo ""
 echo -e "   ${Y}${TOKEN_URL}${NC}"
 echo ""
 echo -e "${W}🔑 Cloudflare API Token:${NC}"
-read -rp "   > " TOKEN
+read -rsp "   > " TOKEN; echo
 
 if [ -z "$TOKEN" ]; then
     echo -e "${R}❌ No token entered. Please enter your token.${NC}"
@@ -65,9 +65,8 @@ show_error() {
 }
 
 echo -e "${C}▶ Validating account...${NC}"
-V=$(curl -s -X POST "$BACKEND/v1/deploy" \
+V=$(curl -s --max-time 180 -X POST "$BACKEND/v1/deploy" \
     -H "Content-Type: application/json" \
-    -H "Origin: https://arshia8058.github.io" \
     -d "{\"token\":\"$TOKEN\",\"panelType\":\"validate\"}")
 
 if ! echo "$V" | grep -q '"success":true'; then
@@ -79,9 +78,8 @@ AN=$(echo "$V" | grep -o '"accountName":"[^"]*"' | cut -d'"' -f4)
 echo -e "${G}✅ Account: ${AN}${NC}"
 
 echo -e "${C}▶ Getting subdomain...${NC}"
-S=$(curl -s -X POST "$BACKEND/v1/get-subdomain" \
+S=$(curl -s --max-time 180 -X POST "$BACKEND/v1/get-subdomain" \
     -H "Content-Type: application/json" \
-    -H "Origin: https://arshia8058.github.io" \
     -d "{\"token\":\"$TOKEN\"}")
 
 SD=$(echo "$S" | grep -o '"subdomain":"[^"]*"' | cut -d'"' -f4)
@@ -107,7 +105,7 @@ if ! [[ "$CH" =~ ^[0-9]+$ ]]; then
     exit 1
 fi
 
-PANELS=("nahan" "edge" "cfnew" "edgtun" "fox" "vtpanel" "nova" "amcf" "v2ray-worker")
+PANELS=("nahan" "edge" "cfnew" "edgtun" "fox" "vtpanel" "nova" "amcf" "v2ray")
 if [ "$CH" -lt 1 ] || [ "$CH" -gt 9 ]; then
     echo -e "${R}❌ Invalid choice${NC}"
     exit 1
@@ -117,7 +115,7 @@ P=${PANELS[$((CH-1))]}
 echo ""
 echo -e "${W}🔧 Install mode:${NC}"
 echo "   1) ⚡ Normal install"
-echo "   2) 🔒 Obfuscated (16-digit key + Web Crypto AES-GCM)"
+echo "   2) 🔒 Obfuscated (string encoding, no eval)"
 echo ""
 read -rp "   Mode (1-2, default 1): " MH
 case "$MH" in
@@ -130,57 +128,39 @@ case "$MH" in
 esac
 echo -e "${C}✓ Selected mode: ${MODE}${NC}"
 if [ "$MODE" = "obfuscated" ]; then
-    echo -e "${Y}🔒 رمزنگاری با Web Crypto AES-GCM در سرور انجام می‌شود${NC}"
-    echo -e "${Y}🔑 کلید ۱۶ رقمی پس از نصب نمایش داده می‌شود${NC}"
-fi
-
-SN_VAL=""
-if [ "$P" = "nova" ]; then
-    echo ""
-    echo -e "${W}🏷️  SUBNAME for Nova:${NC}"
-    read -rp "   SUBNAME (Enter for default NovaProxy): " SN
-    if [ -z "$SN" ]; then
-        SN_VAL="NovaProxy"
-    else
-        SN_VAL="$SN"
-    fi
-    echo -e "${G}✅ SUBNAME: ${SN_VAL}${NC}"
+    echo -e "${Y}🔒 Obfuscation در سرور انجام می‌شود (رمزگذاری رشته‌ها)${NC}"
 fi
 
 echo ""
 echo -e "${W}🚀 Deploying ${P} (${MODE}) via /v1/deploy...${NC}"
 
-# Build JSON payload safely using heredoc
-if [ -n "$SN_VAL" ]; then
-    PAYLOAD=$(cat <<EOF
-{"token":"${TOKEN}","panelType":"${P}","installMode":"${MODE}","subname":"${SN_VAL}"}
-EOF
-)
-else
-    PAYLOAD=$(cat <<EOF
-{"token":"${TOKEN}","panelType":"${P}","installMode":"${MODE}"}
-EOF
-)
-fi
+# Build JSON payload with escaped values
+json_escape() {
+    printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+}
+PAYLOAD="{\"token\":\"$(json_escape "$TOKEN")\",\"panelType\":\"${P}\",\"installMode\":\"${MODE}\"}"
 
-D=$(curl -s -X POST "$BACKEND/v1/deploy" \
+D=$(curl -s --max-time 180 -X POST "$BACKEND/v1/deploy" \
     -H "Content-Type: application/json" \
-    -H "Origin: https://arshia8058.github.io" \
     -d "$PAYLOAD")
 
 if echo "$D" | grep -q '"success":true'; then
     PU=$(echo "$D" | grep -o '"panelURL":"[^"]*"' | cut -d'"' -f4)
     DU=$(echo "$D" | grep -o '"dashboardURL":"[^"]*"' | cut -d'"' -f4)
-    OBK=$(echo "$D" | grep -o '"obfuscationKey":"[^"]*"' | cut -d'"' -f4)
+    APW=$(echo "$D" | grep -o '"adminPassword":"[^"]*"' | cut -d'"' -f4)
+    UUID=$(echo "$D" | grep -o '"uuid":"[^"]*"' | cut -d'"' -f4)
     echo ""
     echo -e "${G}✅ Deployed successfully!${NC}"
     echo -e "${W}🔗 Panel URL:  ${C}${PU}${NC}"
     echo -e "${W}📋 Dashboard:  ${C}${DU}${NC}"
-    if [ -n "$OBK" ]; then
-        echo -e "${Y}🔒 Obfuscation Key: ${OBK:0:4}**** (16-digit, AES-GCM)${NC}"
+    if [ -n "$APW" ]; then
+        echo -e "${Y}🔑 Admin password: ${APW} (save it now, change after login!)${NC}"
     fi
-    if [ "$P" = "nahan" ] || [ "$P" = "edge" ] || [ "$P" = "nova" ]; then
-        echo -e "${Y}🔑 Default password: admin (change it!)${NC}"
+    if echo "$D" | grep -q '"warning":"ERROR_1101"'; then
+        echo -e "${R}⚠️ پنل خطای 1101 می‌دهد — در حالت Obfuscated دوباره نصب کنید یا دامنه شخصی وصل کنید؛ علت دقیق در لاگ ورکر است${NC}"
+    fi
+    if [ -n "$UUID" ]; then
+        echo -e "${Y}🆔 UUID: ${UUID}${NC}"
     fi
     echo -e "${W}📦 Install mode: ${MODE}${NC}"
 else

@@ -4,8 +4,8 @@
 
 | نسخه | پشتیبانی امنیتی |
 |------|:---:|
-| `v6.x` (main) | ✅ |
-| `< v6.0` | ❌ |
+| `v8.x` (main) | ✅ |
+| `< v8.0` | ❌ |
 
 ## 🚨 گزارش آسیب‌پذیری
 
@@ -14,7 +14,7 @@
 ### روش گزارش
 
 1. **ایمیل:** از طریق [GitHub Security Advisories](../../security/advisories/new) گزارش خصوصی ثبت کنید.
-   - یا مستقیم به `idvdjd8388` از طریق GitHub Profile Email پیام دهید.
+   - یا مستقیم به `arshia8058` از طریق GitHub Profile Email پیام دهید.
 
 2. **اطلاعات مورد نیاز:**
    - شرح آسیب‌پذیری و تاثیر آن
@@ -39,7 +39,7 @@
 ## 🛡️ بهترین شیوه‌ها برای کاربران
 
 - توکن `cfut_*` را هرگز در GitHub، لاگ عمومی یا `wrangler.toml` commit نکنید — از `wrangler secret put` یا GitHub Secrets استفاده کنید.
-- `BOT_TOKEN` و `D1` را فقط در Secrets نگهداری کنید.
+- توکن کاربر در بک‌اند ذخیره نمی‌شود؛ فقط برای همان درخواست به API کلودفلیر فرستاده می‌شود.
 - پس از هر دیپلوی، توکن را در [dash.cloudflare.com/profile/api-tokens](https://dash.cloudflare.com/profile/api-tokens) بررسی و در صورت نیاز revoke کنید.
 
 ## 🔐 فرآیند افشای مسئولانه

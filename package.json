@@ -1,20 +1,25 @@
 {
   "name": "cf-installer",
-  "version": "7.0.0",
-  "description": "Cloudflare Panel Installer - Nahan/Edge/Cfnew/Nova with API v1, Web Crypto obfuscation, dashboard",
+  "version": "8.0.0",
+  "description": "Cloudflare Panel Installer - deploy VPN panels on Cloudflare Workers from the browser or terminal",
   "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "vitest --run",
     "test:watch": "vitest",
     "test:coverage": "vitest --coverage --run",
-    "dev": "wrangler dev --local",
-    "deploy": "wrangler deploy --config wrangler.backend.toml && wrangler deploy --config wrangler.toml",
-    "deploy:backend": "wrangler deploy --config wrangler.backend.toml",
-    "deploy:bot": "wrangler deploy --config wrangler.toml"
+    "check": "node --check worker-backend.js && bash -n install.sh",
+    "dev": "wrangler dev --config wrangler.backend.toml --local",
+    "deploy": "wrangler deploy --config wrangler.backend.toml",
+    "deploy:dry-run": "wrangler deploy --config wrangler.backend.toml --dry-run"
   },
   "devDependencies": {
-    "vitest": "^1.6.0",
-    "wrangler": "^3.80.0"
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   },
   "dependencies": {}
 }

@@ -6,12 +6,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<title>CF Installer v7.0.0</title>
+<title>CF Installer v8.0.0</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="https://cdn.jsdelivr.net/npm/javascript-obfuscator@4.1.1/dist/index.browser.min.js" defer></script>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -297,9 +296,8 @@ body::after{
   <header class="header">
     <div class="logo">CF INSTALLER</div>
     <div class="logo-sub">نصب‌کننده خودکار پنل‌های Cloudflare Worker</div>
-    <div class="logo-ver">v7.0.0 • API v1</div>
+    <div class="logo-ver">v8.0.0 • API v1</div>
     <a href="dashboard.html" class="btn btn-secondary btn-sm" style="margin-left:8px">📊 داشبورد</a>
-    <a href="https://t.me/Cf_Arshia_Bot" target="_blank" class="btn btn-secondary btn-sm" style="margin-top:14px;text-decoration:none">🤖 ربات تلگرام</a>
   </header>
   <div id="content"></div>
 </div>
@@ -322,7 +320,7 @@ const PANELS={
   nahan:{name:'Nahan Panel',icon:'🌙',desc:'پنل سبک و سریع با D1',key:'nahan',proto:['VLESS'],tip:'پنل سبک با D1 Database — مناسب شروع'},
   edge:{name:'EdgeTunnel',icon:'⚡',desc:'پنل حرفه‌ای و محبوب با KV',key:'edge',proto:['VLESS','Trojan'],tip:'محبوب‌ترین پنل — 41k+ ستاره — پشتیبانی KV'},
   cfnew:{name:'Cfnew Panel',icon:'🆕',desc:'پنل مدرن با KV',key:'cfnew',proto:['VLESS'],tip:'پنل مدرن با UUID خودکار — KV Storage'},
-  nova:{name:'Nova Proxy',icon:'🚀',desc:'پنل پیشرفته D1 + KV',key:'nova',proto:['VLESS'],tip:'پنل پیشرفته با D1 + KV — مدیریت کاربران'},
+  nova:{name:'Nova Proxy',icon:'🚀',desc:'پنل پیشرفته با KV',key:'nova',proto:['VLESS'],tip:'پنل پیشرفته با KV — مدیریت کاربران — رمز تصادفی'},
 
   edgtun:{name:'EDtunnel',icon:'🌐',desc:'محبوب‌ترین VLESS/Trojan — 2.9k ⭐',key:'edgtun',proto:['VLESS'],tip:'VLESS مستقیم — بدون نیاز به دیتابیس — UUID خودکار'},
   fox:{name:'FoxCloud',icon:'🦊',desc:'VLESS سبک و سریع — 151 ⭐',key:'fox',proto:['VLESS'],tip:'VLESS سبک و سریع — صفحه اشتراک — UUID خودکار'},
@@ -341,18 +339,6 @@ const PANEL_STARS={
 let selectedPanel=null;
 // Deploy state (for delete/update after install)
 let deployState={token:'',accountId:'',workerName:'',panelType:'',panelURL:'',panelPath:'',uuid:null,subdomain:'',installMode:'normal'};
-// Backend repos (mirrors backend config for update feature)
-const DEPLOY_REPOS={
-  nahan:{repo:'itsyebekhe/nahan',file:'_worker.js'},
-  edge:{repo:'cmliu/edgetunnel',file:'_worker.js'},
-  cfnew:{repo:'byjoey/cfnew',file:'\u660e\u6587\u6e90\u5417'},
-  nova:{repo:'IRNova/Nova-Proxy',file:'worker.js'},
-  edgtun:{repo:'xizekpan/EDtunnel-Go-Workers',file:'index.js'},
-  fox:{repo:'code3-dev/foxcloud',file:'worker.js',release:'v1.0.0'},
-  amcf:{repo:'amclubs/am-cf-tunnel',file:'_worker.js'},
-  vtpanel:{repo:'bayueqi/ZQ-VTPanel',file:'_worker.js'},
-  v2ray:{repo:'vfarid/v2ray-worker',file:'worker.js',release:'v2.4'},
-};
 // Theme functions
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=$('themeToggle');if(b)b.textContent=t==='light'?'🌙':'☀️'}
 function toggleTheme(){const c=document.documentElement.getAttribute('data-theme')||'dark';const n=c==='dark'?'light':'dark';localStorage.setItem('cf-installer-theme',n);applyTheme(n)}
@@ -360,7 +346,7 @@ const $=id=>document.getElementById(id);
 applyTheme(localStorage.getItem('cf-installer-theme')||'dark');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
 function esc(s){return s?String(s).replace(/[&<>"'\/]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#x2F;'}[m])):''}
-function cpB(b,t){navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='کپی شد!';b.classList.add('copied');setTimeout(()=>{b.textContent=o;b.classList.remove('copied')},1500)})}
+function cpB(b,t){navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='کپی شد!';b.classList.add('copied');setTimeout(()=>{b.textContent=o;b.classList.remove('copied')},1500)}).catch(()=>toast('❌ کپی ناموفق'))}
 function setProgress(pct,label){$('progressFill').style.width=pct+'%';$('progressPct').textContent=pct+'%';if(label)$('progressLabel').textContent=label}
 
 function renderFooter(){
@@ -378,7 +364,7 @@ function render(){
       <div class="card-title"><span class="icon">🔑</span> توکن Cloudflare API</div>
       <div class="card-subtitle">API Token خود را وارد کنید</div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-        <a href="https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_kv_storage%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22user_details%22%2C%22type%22%3A%22read%22%7D%5D&accountId=*&zoneId=all&name=CF-Installer" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none">🔑 ساخت توکن</a>
+        <a href="https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_kv_storage%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22user_details%22%2C%22type%22%3A%22read%22%7D%5D&accountId=*&zoneId=all&name=CF-Installer" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="text-decoration:none">🔑 ساخت توکن</a>
       </div>
       <div class="form-group"><label class="form-label">API Token</label>
       <input type="password" class="form-input" id="tokenIn" placeholder="Cloudflare API Token" autocomplete="off" style="direction:ltr;text-align:left"></div>
@@ -389,12 +375,6 @@ function render(){
       <div class="card-title"><span class="icon">🎯</span> پنل مورد نظر را انتخاب کنید</div>
       <div class="panel-grid" id="panelGrid"></div>
       <div id="panelVars" class="panel-vars"></div>
-      <div id="subnameField" class="panel-vars" style="display:none">
-        <div class="form-group">
-          <label class="form-label">نام سرویس (SUBNAME)</label>
-          <input type="text" class="form-input" id="subnameIn" placeholder="مثلاً: my-sub" value="" style="direction:ltr;text-align:left">
-          <div class="form-hint">نام زیردامنه شما در workers.dev — فقط برای Nova لازم است</div>
-        </div>
       </div>
       <div class="form-label" style="font-size:.76rem;color:var(--text3);margin-bottom:8px">🔧 حالت نصب را انتخاب کنید</div>
       <div class="install-modes" id="installModes">
@@ -417,38 +397,40 @@ function render(){
         <div class="result-box"><div class="result-label">نام Worker</div><div class="result-value"><span id="resName"></span><button class="copy-btn" id="copyName">کپی</button></div></div>
         <div class="result-box"><div class="result-label">مسیر پنل</div><div class="result-value" style="color:var(--yellow)"><span id="resPath"></span><button class="copy-btn" id="copyPath">کپی</button></div></div>
         <div class="result-box" id="uuidBox" style="display:none"><div class="result-label">UUID (Cfnew)</div><div class="result-value"><span id="resUuid"></span><button class="copy-btn" id="copyUuid">کپی</button></div></div>
-        <div id="passwdBox" style="display:none"><div class="result-box"><div class="result-label">🔑 رمز پیش‌فرض</div><div class="result-value" style="color:var(--red)"><span id="resPasswd">admin</span><button class="copy-btn" onclick="cpB(this,'admin')">کپی</button></div></div><div class="alert alert-warn">⚠️ رمز رو عوض کنید!</div></div>
+        <div id="passwdBox" style="display:none"><div class="result-box"><div class="result-label">🔑 رمز مدیریت</div><div class="result-value" style="color:var(--red)"><span id="resPasswd"></span><button class="copy-btn" id="copyPasswd">کپی</button></div></div><div class="alert alert-warn">⚠️ این رمز تصادفی فقط همین حالا نمایش داده می‌شود؛ نگهش دارید و بعد از ورود عوضش کنید!</div></div>
         <div id="edgtunPaths" style="display:none">
-          <div class="result-box"><div class="result-label">🌐 VLESS کانفیگ</div><div class="result-value"><a id="edVless" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyEdVless">کپی</button></div></div>
-          <div class="result-box"><div class="result-label">🔗 VLESS لینک مستقیم</div><div class="result-value"><a id="edVlessLink" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyEdVlessLink">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">🌐 VLESS کانفیگ</div><div class="result-value"><a id="edVless" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyEdVless">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">🔗 VLESS لینک مستقیم</div><div class="result-value"><a id="edVlessLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyEdVlessLink">کپی</button></div></div>
 
         </div>
         <div id="foxPaths" style="display:none">
-          <div class="result-box"><div class="result-label">📊 صفحه وضعیت</div><div class="result-value"><a id="foxRoot" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyFoxRoot">کپی</button></div></div>
-          <div class="result-box"><div class="result-label">📑 صفحه اشتراک</div><div class="result-value"><a id="foxSub" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyFoxSub">کپی</button></div></div>
-          <div class="result-box"><div class="result-label">🔗 VLESS لینک مستقیم</div><div class="result-value"><a id="foxVless" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyFoxVless">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">📊 صفحه وضعیت</div><div class="result-value"><a id="foxRoot" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyFoxRoot">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">📑 صفحه اشتراک</div><div class="result-value"><a id="foxSub" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyFoxSub">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">🔗 VLESS لینک مستقیم</div><div class="result-value"><a id="foxVless" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyFoxVless">کپی</button></div></div>
         </div>
         <div id="amcfPaths" style="display:none">
-          <div class="result-box"><div class="result-label">🔐 صفحه لاگین</div><div class="result-value"><a id="amcfRoot" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyAmcfRoot">کپی</button></div></div>
-          <div class="result-box"><div class="result-label">📑 صفحه اشتراک</div><div class="result-value"><a id="amcfSub" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyAmcfSub">کپی</button></div></div>
-          <div class="result-box"><div class="result-label">🔗 VLESS لینک مستقیم</div><div class="result-value"><a id="amcfVless" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyAmcfVless">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">🔐 صفحه لاگین</div><div class="result-value"><a id="amcfRoot" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyAmcfRoot">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">📑 صفحه اشتراک</div><div class="result-value"><a id="amcfSub" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyAmcfSub">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">🔗 VLESS لینک مستقیم</div><div class="result-value"><a id="amcfVless" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyAmcfVless">کپی</button></div></div>
           <div class="result-box"><div class="result-label">🔑 رمز لاگین (UUID)</div><div class="result-value" style="color:var(--red)"><span id="amcfUuid"></span><button class="copy-btn" id="copyAmcfUuid">کپی</button></div></div>
         </div>
         <div id="v2rayPaths" style="display:none">
-          <div class="result-box"><div class="result-label">📊 صفحه ادمین</div><div class="result-value"><a id="v2rayAdmin" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyV2rayAdmin">کپی</button></div></div>
-          <div class="result-box"><div class="result-label">📑 صفحه اشتراک</div><div class="result-value"><a id="v2raySub" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyV2raySub">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">📊 صفحه ادمین</div><div class="result-value"><a id="v2rayAdmin" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyV2rayAdmin">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">📑 صفحه اشتراک</div><div class="result-value"><a id="v2raySub" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyV2raySub">کپی</button></div></div>
         </div>
         <div id="vtpanelPaths" style="display:none">
-          <div class="result-box"><div class="result-label">📊 صفحه وضعیت</div><div class="result-value"><a id="vtpRoot" href="#" target="_blank" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyVtpRoot">کپی</button></div></div>
-          <div class="result-box"><div class="result-label">🔑 رمز ورود</div><div class="result-value" style="color:var(--yellow)"><span id="vtpPass">admin</span><button class="copy-btn" onclick="cpB(this,'admin')">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">📊 صفحه وضعیت</div><div class="result-value"><a id="vtpRoot" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;word-break:break-all;font-size:13px"></a><button class="copy-btn" id="copyVtpRoot">کپی</button></div></div>
+          <div class="result-box"><div class="result-label">🔑 رمز ورود</div><div class="result-value" style="color:var(--yellow)"><span id="vtpPass"></span><button class="copy-btn" id="copyVtpPass">کپی</button></div></div>
         </div>
 
 
 
+        <div id="healthBox" style="display:none"></div>
+        <div class="alert alert-info" style="margin-top:10px">🌐 <b>پایداری بیشتر:</b> آدرس workers.dev بیشتر فیلتر و علامت‌خورده می‌شود. اگر دامنه شخصی داری، در داشبورد Cloudflare به Worker ← Settings ← Domains &amp; Routes یک ساب‌دامین از دامنه‌ات را وصل کن و در کانفیگ‌ها همان را استفاده کن.</div>
         <div class="btn-group" id="resultBtns">
-          <a id="openPanel" href="#" target="_blank" class="btn btn-primary" style="border:1px solid var(--blue);background:rgba(0,120,214,.1);color:var(--blue)">🔗 باز کردن پنل</a>
+          <a id="openPanel" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="border:1px solid var(--blue);background:rgba(0,120,214,.1);color:var(--blue)">🔗 باز کردن پنل</a>
           <button class="btn" id="testConnBtn" style="border:1px solid var(--green);background:rgba(34,197,94,.08);color:var(--green)">🟢 تست اتصال</button>
-          <a id="dashLink" href="https://dash.cloudflare.com" target="_blank" class="btn" style="border:1px solid var(--border2);color:var(--text2);text-decoration:none">📋 داشبورد CF</a>
+          <a id="dashLink" href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" class="btn" style="border:1px solid var(--border2);color:var(--text2);text-decoration:none">📋 داشبورد CF</a>
           <button class="btn" id="deleteBtn" style="border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.06);color:var(--red)">🗑️ حذف Worker</button>
           <button class="btn" id="updateBtn" style="border:1px solid rgba(59,130,246,.3);background:rgba(59,130,246,.06);color:var(--blue)">🔄 بروزرسانی</button>
           <button class="btn" id="newInstallBtn" style="border:1px solid var(--border2);color:var(--text2)">➕ نصب جدید</button>
@@ -478,9 +460,6 @@ function render(){
     selectedPanel=c.dataset.p;
     $('deployBtn').disabled=false;
     updatePanelVars(selectedPanel);
-    // Bug #5: Show SUBNAME field only when Nova is selected
-    const sf=$('subnameField');
-    if(sf){sf.style.display=selectedPanel==='nova'?'block':'none'}
   }));
 
   // Validate
@@ -493,7 +472,7 @@ function render(){
       const r=await fetch(BACKEND+'/v1/deploy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,panelType:'validate'})});
       const d=await r.json();
       if(d.success){
-        $('tokenResult').innerHTML='<div class="alert alert-success" style="margin-top:12px">✅ توکن معتبر است!</div>';
+        $('tokenResult').innerHTML='<div class="alert alert-success" style="margin-top:12px">✅ توکن معتبر است!'+(d.accountName?' حساب: '+esc(d.accountName):'')+'</div>';
         $('panelCard').style.display='block';
         toast('✅ توکن معتبر!');
         if(d.accountId)deployState.accountId=d.accountId;deployState.token=token;
@@ -507,7 +486,7 @@ function render(){
         }catch(e){}
         // Fetch worker list
         try{
-          const wlRes=await fetch(BACKEND+'/v1/list-workers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+          const wlRes=await fetch(BACKEND+'/v1/list-workers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,accountId:deployState.accountId||undefined})});
           const wlData=await wlRes.json();
           if(wlData.success&&wlData.workers&&wlData.workers.length){
             renderWorkerList(wlData.workers);
@@ -526,6 +505,7 @@ function setInstallMode(mode){
   document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
   document.querySelector('.mode-btn[data-mode="'+mode+'"]').classList.add('active');
 }
+window.setInstallMode=setInstallMode;
 
 // Deploy
   $('deployBtn').addEventListener('click',async()=>{
@@ -536,14 +516,8 @@ function setInstallMode(mode){
     $('deployLog').innerHTML='<span class="log-info">▸ شروع استقرار...</span>';setProgress(0,'شروع استقرار...');
     $('resultBox').style.display='none';
 
-    // Gather panel-specific vars (all panels use empty vars; subname handled separately for Nova)
     const vars={};
-    const payload={token,panelType:selectedPanel,installMode:deployState.installMode,vars};
-    // Pass SUBNAME for Nova panel
-    if(selectedPanel==='nova'){
-      const subnameIn=$('subnameIn');
-      if(subnameIn&&subnameIn.value.trim()){payload.subname=subnameIn.value.trim()}
-    }
+    const payload={token,panelType:selectedPanel,installMode:deployState.installMode,accountId:deployState.accountId||undefined,vars};
 
     try{
       const r=await fetch(BACKEND+'/v1/deploy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
@@ -555,7 +529,7 @@ function setInstallMode(mode){
         const showNextLog=()=>{
           if(i<d.logs.length){
             const l=d.logs[i];
-            $('deployLog').innerHTML+=l+'<br>';
+            $('deployLog').innerHTML+=esc(l)+'<br>';
             if(l.includes('اعتبارسنجی توکن')||l.includes('حساب'))setProgress(20,'دریافت اطلاعات حساب...');
             if(l.includes('دانلود کد')||l.includes('کد دانلود'))setProgress(40,'دانلود کد پنل...');
             if(l.includes('استقرار Worker'))setProgress(80,'استقرار Worker...');
@@ -567,7 +541,7 @@ function setInstallMode(mode){
         showNextLog();
       }
       
-      if(d.success||d.workerName){
+      if(d.success&&d.panelURL){
         setProgress(100,'نصب موفق ✅');$('deployLog').innerHTML+='<br><span class="log-ok">✅ نصب با موفقیت انجام شد!</span><br><span class="log-info">⏳ چند دقیقه صبر کنید تا ورکر فعال شود</span>';
         $('resUrlInput').value=d.panelURL;
         $('resName').textContent=d.workerName;
@@ -587,10 +561,27 @@ function setInstallMode(mode){
         $('testConnBtn').onclick=function(){testConnection(this,d.panelURL||$('resUrlInput').value,d.workerName,'deployTestResult')};
         // Update dashboard link
         if(d.dashboardURL)$('dashLink').href=d.dashboardURL;
+        // Post-deploy health check result (error 1101 detection)
+        const hb=$('healthBox');
+        if(d.health&&d.health.error1101){
+          hb.style.display='block';
+          hb.innerHTML='<div class="alert alert-error">⚠️ پنل مستقر شد ولی خطای <b>1101</b> می‌دهد. راه‌ها: نصب دوباره در حالت <b>Obfuscated</b> (اسم ورکر جدید خودکار ساخته می‌شود)، اتصال دامنه شخصی، و دیدن علت دقیق در <a href="'+esc(d.logsURL||d.dashboardURL||'#')+'" target="_blank" rel="noopener noreferrer">لاگ ورکر</a>.</div>';
+        }else if(d.health&&d.health.ok){
+          hb.style.display='block';
+          hb.innerHTML='<div class="alert alert-success">✅ چک سلامت: پنل پاسخ می‌دهد (HTTP '+esc(String(d.health.status))+')</div>';
+        }else if(d.health&&d.health.unreachable){
+          hb.style.display='block';
+          hb.innerHTML='<div class="alert alert-warn">⏳ چک سلامت هنوز پاسخ نگرفت؛ چند دقیقه دیگر آدرس پنل را باز کن. اگر 1101 دیدی، در حالت Obfuscated دوباره نصب کن.</div>';
+        }else{
+          hb.style.display='none';hb.innerHTML='';
+        }
 
-        // Password box - only for panels with admin password
-        ['passwdBox'].forEach(id=>{$(id).style.display='none'});
-        if(['nahan','edge','nova'].includes(d.panelType))$('passwdBox').style.display='block';
+        $('passwdBox').style.display='none';
+        if(d.adminPassword && d.panelType!=='vtpanel'){
+          $('passwdBox').style.display='block';
+          $('resPasswd').textContent=d.adminPassword;
+          $('copyPasswd').onclick=function(){cpB(this,d.adminPassword)};
+        }
 
         // Hide all special sections first
         ['uuidBox','edgtunPaths','foxPaths','amcfPaths','vtpanelPaths','v2rayPaths'].forEach(id=>{$(id).style.display='none'});
@@ -661,6 +652,7 @@ function setInstallMode(mode){
           const base=d.panelURL;
           $('vtpRoot').textContent=base;$('vtpRoot').href=base;
           $('copyVtpRoot').addEventListener('click',function(){cpB(this,base)});
+          if(d.adminPassword){$('vtpPass').textContent=d.adminPassword;$('copyVtpPass').onclick=function(){cpB(this,d.adminPassword)}}
         }
 
         // v2ray-worker paths
@@ -690,6 +682,10 @@ function setInstallMode(mode){
         deployState.panelURL=d.panelURL;
         deployState.panelPath=d.panelPath;
         deployState.uuid=d.uuid||null;
+      } else if(d.success&&d.workerName){
+        setProgress(100,'نصب شد — آدرس نامشخص');
+        $('deployLog').innerHTML+='<br><span class="log-err">⚠️ Worker مستقر شد ولی ساب‌دامین workers.dev شناسایی نشد. از داشبورد Cloudflare آدرسش را ببینید: '+esc(d.dashboardURL||'')+'</span>';
+        toast('⚠️ نصب شد؛ آدرس را از داشبورد ببینید');
       } else {
         $('deployLog').innerHTML+=`<br><span class="log-err">❌ ${esc(categorizeError(d).msg)}</span>`;
         toast('❌ نصب ناموفق');
@@ -713,32 +709,28 @@ function updatePanelVars(panel){
 }
 
 
-// Enhanced Obfuscation: 16-digit key + Web Crypto AES-GCM + fallback obfuscator
-function generateObfuscationKey(){
-  let k=''; for(let i=0;i<16;i++) k+=Math.floor(Math.random()*10);
-  return k;
+// Obfuscation runs on the backend (string encoding, no eval).
+async function obfuscateViaBackend(code){
+  const r=await fetch(BACKEND+'/v1/obfuscate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+  const d=await r.json();
+  if(!d.success)throw new Error(d.error||'Obfuscation ناموفق');
+  if(!d.obfuscated)toast('⚠️ حجم کد زیاد است؛ بدون Obfuscation آپدیت شد');
+  return d.code;
 }
-async function encryptWithWebCrypto(code, key16){
-  const enc=new TextEncoder(), dec=new TextDecoder();
-  const salt=enc.encode('cf-installer-obfuscation-salt');
-  const km=await crypto.subtle.importKey('raw', enc.encode(key16), {name:'PBKDF2'}, false, ['deriveKey']);
-  const aes=await crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:1000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['encrypt']);
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const buf=await crypto.subtle.encrypt({name:'AES-GCM', iv}, aes, enc.encode(code));
-  // Safe base64 encoding for large data
-  const b64=bytesToBase64Browser(new Uint8Array(buf));
-  const ivB64=bytesToBase64Browser(iv);
-  const wrapper=`(async()=>{const k="${key16}";const ivB64="${ivB64}";const dataB64="${b64}";const enc=new TextEncoder(),dec=new TextDecoder();const salt=enc.encode('cf-installer-obfuscation-salt');const km=await crypto.subtle.importKey('raw',enc.encode(k),{name:'PBKDF2'},false,['deriveKey']);const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:1000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);const iv=Uint8Array.from(atob(ivB64),c=>c.charCodeAt(0));const data=Uint8Array.from(atob(dataB64),c=>c.charCodeAt(0));const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv},aes,data);const code=dec.decode(buf);return (0,eval)(code);})();`;
-  return wrapper;
+async function fetchPanelSource(panelType){
+  const r=await fetch(BACKEND+'/v1/panel-source',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({panelType})});
+  const text=await r.text();
+  if(!r.ok)throw new Error('کد منبع یافت نشد');
+  return text;
 }
-// Safe base64 encoding for browser (avoids spread operator stack limit)
-function bytesToBase64Browser(bytes){
-  let binary='';
-  const chunkSize=0x8000;
-  for(let i=0;i<bytes.length;i+=chunkSize){
-    binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunkSize));
-  }
-  return btoa(binary);
+function normalizeBindings(bindings){
+  return (bindings||[]).flatMap(b=>{
+    if(b.type==='kv_namespace')return[{name:b.name,type:'kv_namespace',namespace_id:b.namespace_id}];
+    if(b.type==='d1'||b.type==='d1_database')return[{name:b.name,type:'d1',id:b.id||b.database_id}];
+    if(b.type==='plain_text'&&typeof b.text==='string')return[{name:b.name,type:'plain_text',text:b.text}];
+    if(b.type==='r2_bucket')return[{name:b.name,type:'r2_bucket',bucket_name:b.bucket_name}];
+    return[];
+  });
 }
 function categorizeError(d){
   if(!d) return {msg:'خطای ناشناخته', code:'UNKNOWN', category:'SERVER_ERROR'};
@@ -752,25 +744,6 @@ function showCategorizedError(d){
   else if(c.category==='QUOTA_ERROR') html+=`<br><small>→ سقف Worker پر شده</small>`;
   html+=`</div>`;
   return html;
-}
-// Obfuscate code for nova panel (enhanced)
-async function obfuscateJS(code){
-  const key=generateObfuscationKey();
-  try{
-    // Try Web Crypto first for nova/edge/nahan
-    const encrypted=await encryptWithWebCrypto(code, key);
-    toast('🔒 کلید obfuscation: '+key.slice(0,4)+'****');
-    return encrypted;
-  }catch(e){ console.warn('Web Crypto failed:',e); }
-  if(typeof JavaScriptObfuscator==='undefined'){console.warn('obfuscator not loaded');return code}
-  try{
-    const result=JavaScriptObfuscator.obfuscate(code,{compact:true,controlFlowFlattening:true,controlFlowFlatteningThreshold:0.5,deadCodeInjection:true,deadCodeInjectionThreshold:0.2,stringArray:true,stringArrayEncoding:['base64'],stringArrayThreshold:0.75,renameGlobals:false,selfDefending:false,debugProtection:false});
-    toast('🔒 کلید obfuscation: '+key.slice(0,4)+'****');
-    return result.getObfuscatedCode();
-  }catch(e){console.warn('obfuscate failed:',e);return code}
-}
-function minifyJS(code){
-  return code.replace(/\/\/[^\n]*/g,'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{};,:=])\s*/g,'$1').trim();
 }
 
 // Delete Worker
@@ -795,25 +768,16 @@ async function deleteWorker(){
 async function updateWorker(){
   if(!deployState.workerName||!deployState.token){toast('⚠️ ابتدا یک Worker نصب کنید');return}
   if(!confirm('🔄 آیا مطمئن هستید که می\u200cخواهید Worker را بروزرسانی کنید?\n\nکد جدید دانلود و Worker آپدیت می\u200cشود.'))return;
-  const repoCfg=DEPLOY_REPOS[deployState.panelType];
-  if(!repoCfg){toast('❌ پنل ناشناخته');return}
+  if(!PANELS[deployState.panelType]){toast('❌ پنل ناشناخته');return}
   const dc=$('deployCard'),dl=$('deployLog'),rb=$('resultBox');
   dc.style.display='block';rb.style.display='none';
   dl.innerHTML='<span class="log-info">▸ شروع بروزرسانی...</span>';setProgress(0,'شروع بروزرسانی...');
   try{
     // Step 1: Download new source
     dl.innerHTML+='<br><span class="log-info">▸ دانلود کد جدید...</span>';setProgress(40,'دانلود کد جدید...');
-    const branch=repoCfg.release||'main';
-    const srcUrl='https://raw.githubusercontent.com/'+repoCfg.repo+'/'+branch+'/'+repoCfg.file;
-    const srcR=await fetch(BACKEND+'/v1/github',{method:'POST',headers:{'Content-Type':'application/json','X-GitHub-Url':srcUrl}});
-    let srcText=await srcR.text();
-    if(!srcR.ok||srcText.includes('Not Found')||srcText.includes('404'))throw new Error('کد منبع یافت نشد');
+    let srcText=await fetchPanelSource(deployState.panelType);
     dl.innerHTML+='<br><span class="log-ok">✅ کد دانلود شد: '+(srcText.length/1024).toFixed(0)+'KB</span>';
-    // Bug #6: Obfuscate if installMode is 'obfuscated'
-    if(deployState.installMode==='obfuscated'){
-      if(['nova','edge','nahan'].includes(deployState.panelType))srcText=await obfuscateJS(srcText);
-      else srcText=minifyJS(srcText);
-    }
+    if(deployState.installMode==='obfuscated')srcText=await obfuscateViaBackend(srcText);
     // Step 2: Get current worker metadata
     dl.innerHTML+='<br><span class="log-info">▸ دریافت متادیتای فعلی...</span>';
     const metaR=await fetch(BACKEND+'/v1/cf',{method:'POST',headers:{'Authorization':'Bearer '+deployState.token,'Content-Type':'application/json','X-CF-Path':'/accounts/'+deployState.accountId+'/workers/scripts/'+deployState.workerName,'X-CF-Method':'GET'}});
@@ -827,7 +791,7 @@ async function updateWorker(){
     }
     // Step 3: Upload new code with existing bindings
     dl.innerHTML+='<br><span class="log-info">▸ آپدیت Worker...</span>';setProgress(80,'آپدیت Worker...');
-    const metadata={main_module:'worker.js',compatibility_date:'2024-09-22',compatibility_flags:['nodejs_compat'],bindings:bindings};
+    const metadata={main_module:'worker.js',compatibility_date:'2025-01-01',compatibility_flags:['nodejs_compat'],bindings:normalizeBindings(bindings),keep_bindings:['secret_text']};
     const fd=new FormData();
     fd.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));
     fd.append('worker.js',new Blob([srcText],{type:'application/javascript+module'}),'worker.js');
@@ -861,12 +825,12 @@ function renderWorkerList(workers){
     div.innerHTML=`
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
         <div style="min-width:0;flex:1">
-          <div style="font-weight:700;font-size:0.88rem;word-break:break-all">${w.panelIcon||""} ${safeName}</div>
-          <div style="opacity:0.4;font-size:0.72rem;margin-top:2px">${w.panelName||safeType} — ${safeType}</div>
+          <div style="font-weight:700;font-size:0.88rem;word-break:break-all">${esc(w.panelIcon||'')} ${safeName}</div>
+          <div style="opacity:0.4;font-size:0.72rem;margin-top:2px">${esc(w.panelName||w.panelType)} — ${safeType}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0">
           <button class="btn btn-sm wu-btn" style="background:var(--blue);color:#fff;font-size:0.75rem;padding:0 12px" title="بروزرسانی" data-name="${safeName}" data-type="${safeType}">🔄</button>
-          ${w.url?`<a href="${safeUrl}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:0.75rem;padding:0 12px;text-decoration:none" title="ورود به پنل">🔗</a>`:''}
+          ${w.url?`<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="font-size:0.75rem;padding:0 12px;text-decoration:none" title="ورود به پنل">🔗</a>`:''}
           ${w.url?`<button class="btn btn-sm wc-btn" style="background:var(--bg3);color:var(--text2);font-size:0.75rem;padding:0 12px;border:1px solid var(--border)" title="کپی آدرس" data-url="${safeUrl}">📋</button>`:''}
           <button class="btn btn-sm wd-btn" style="background:rgba(239,68,68,.1);color:var(--red);font-size:0.75rem;padding:0 12px;border:1px solid rgba(239,68,68,.2)" title="حذف" data-name="${safeName}">🗑️</button>
         </div>
@@ -891,28 +855,17 @@ async function quickDelete(name){
 }
 
 async function quickUpdate(name,panelType){
-  const repoCfg=DEPLOY_REPOS[panelType];
-  if(!repoCfg){toast('❌ پنل ناشناخته');return}
+  if(!PANELS[panelType]){toast('❌ پنل ناشناخته');return}
   if(!confirm('🔄 Worker "'+name+'" آپدیت شود?'))return;
   toast('⏳ در حال آپدیت...');
   try{
-    const branch=repoCfg.release||'main';
-    const srcUrl='https://raw.githubusercontent.com/'+repoCfg.repo+'/'+branch+'/'+repoCfg.file;
-    const srcR=await fetch(BACKEND+'/v1/github',{method:'POST',headers:{'Content-Type':'application/json','X-GitHub-Url':srcUrl}});
-    let srcText=await srcR.text();
-    if(!srcR.ok||srcText.includes('404'))throw new Error('کد منبع یافت نشد');
-    // Obfuscate if obfuscated mode
-    if(deployState.installMode==='obfuscated'){
-      const origSize=srcText.length;
-      if(['nova','edge','nahan'].includes(panelType))srcText=await obfuscateJS(srcText);
-      else srcText=minifyJS(srcText);
-      toast('🔒 processed: '+(origSize/1024).toFixed(0)+'KB → '+(srcText.length/1024).toFixed(0)+'KB');
-    }
+    let srcText=await fetchPanelSource(panelType);
+    if(deployState.installMode==='obfuscated')srcText=await obfuscateViaBackend(srcText);
     const metaR=await fetch(BACKEND+'/v1/cf',{method:'POST',headers:{'Authorization':'Bearer '+deployState.token,'Content-Type':'application/json','X-CF-Path':'/accounts/'+deployState.accountId+'/workers/scripts/'+name,'X-CF-Method':'GET'}});
     const metaD=await metaR.json();
     let bindings=[];
     if(metaD.success&&metaD.result)bindings=metaD.result.bindings||[];
-    const metadata={main_module:'worker.js',compatibility_date:'2024-09-22',compatibility_flags:['nodejs_compat'],bindings:bindings};
+    const metadata={main_module:'worker.js',compatibility_date:'2025-01-01',compatibility_flags:['nodejs_compat'],bindings:normalizeBindings(bindings),keep_bindings:['secret_text']};
     const fd=new FormData();
     fd.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));
     fd.append('worker.js',new Blob([srcText],{type:'application/javascript+module'}),'worker.js');
@@ -936,25 +889,22 @@ async function testConnection(btn,url,name,tid){
   el.className='test-result show testing';
   el.innerHTML='<span class="spinner"></span> 🔄 در حال تست اتصال...';
   const t0=performance.now();
-  // Try CORS first
   try{
-    const ctrl=new AbortController();const tid2=setTimeout(()=>ctrl.abort(),5000);
-    const r=await fetch(url,{redirect:'follow',signal:ctrl.signal});clearTimeout(tid2);
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),8000);
+    const r=await fetch(url,{redirect:'follow',signal:ctrl.signal});clearTimeout(timer);
     const ms=Math.round(performance.now()-t0);
     el.className='test-result show active';
     el.innerHTML='🟢 اتصال برقرار ✅<span class="test-time">'+ms+'ms · HTTP '+r.status+'</span>';
   }catch(e){
-    const ms=Math.round(performance.now()-t0);
-    // Fallback: no-cors (opaque = server responded)
     try{
-      const r2=await fetch(url,{mode:'no-cors',redirect:'follow'});
-      const ms2=Math.round(performance.now()-t0);
+      await fetch(url,{mode:'no-cors',redirect:'follow'});
+      const ms=Math.round(performance.now()-t0);
       el.className='test-result show active';
-      el.innerHTML='🟢 اتصال برقرار ✅<span class="test-time">'+ms2+'ms (opaque)</span>';
+      el.innerHTML='🟢 ورکر پاسخ داد ✅<span class="test-time">'+ms+'ms (opaque)</span>';
     }catch(e2){
-      const ms3=Math.round(performance.now()-t0);
-      if(ms3<6000){el.className='test-result show active';el.innerHTML='🟢 اتصال برقرار ✅<span class="test-time">'+ms3+'ms</span>'}
-      else{el.className='test-result show inactive';el.innerHTML='❌ اتصال برقرار نشد<span class="test-time">'+ms3+'ms</span>'}
+      const ms=Math.round(performance.now()-t0);
+      el.className='test-result show inactive';
+      el.innerHTML='❌ اتصال برقرار نشد<span class="test-time">'+ms+'ms</span>';
     }
   }
 }
@@ -962,7 +912,7 @@ async function testConnection(btn,url,name,tid){
 
 render();
 renderFooter();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Theme toggle event
 $('themeToggle').addEventListener('click',toggleTheme);
 // Delete/Update event listeners (re-attach on each render)
@@ -1012,5 +962,5 @@ async function speedTest(){
 </script>
 </body>
 </html>
-<!-- v6.0.2-fix -->
+<!-- v8.0.0 -->
 

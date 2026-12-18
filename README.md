@@ -1,16 +1,15 @@
 # 🚀 CF Panel Installer
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v7.0.0-3b82f6?style=for-the-badge" alt="Version"/>
+  <img src="https://img.shields.io/badge/Version-v8.0.0-3b82f6?style=for-the-badge" alt="Version"/>
   <img src="https://img.shields.io/badge/API-v1-22c55e?style=for-the-badge" alt="API"/>
-  <img src="https://img.shields.io/badge/Tests-11%20passed-brightgreen?style=flat" alt="Tests"/>
+  <img src="https://img.shields.io/badge/Tests-18%20passed-brightgreen?style=flat" alt="Tests"/>
   <br/>
   <a href="https://arshia8058.github.io/cf-installer/"><strong>🌐 نصب‌کننده</strong></a> •
-  <a href="https://arshia8058.github.io/cf-installer/dashboard.html">📊 داشبورد</a> •
-  <a href="https://t.me/Cf_Arshia_Bot">🤖 ربات</a>
+  <a href="https://arshia8058.github.io/cf-installer/dashboard.html">📊 داشبورد</a>
 </p>
 
-> استقرار خودکار ۹ پنل VPN روی **Cloudflare Workers** — بدون سرور، از مرورگر، ترمینال یا تلگرام.
+> استقرار خودکار ۹ پنل VPN روی **Cloudflare Workers** — بدون سرور، از مرورگر یا ترمینال.
 
 ---
 
@@ -18,24 +17,27 @@
 
 - 🌐 وب‌اپ واکنش‌گرا + PWA + تم تیره/روشن
 - 🛠️ ۹ پنل — ۵ لایه تشخیص هوشمند
-- 🔐 دو حالت نصب: عادی / Obfuscated (کلید ۱۶ رقمی + AES-GCM)
-- 📦 SUBNAME خودکار برای Nova
-- 🤖 ربات تلگرام + 📊 داشبورد مدیریت
-- ⚡ API موازی + 🧪 ۱۱ تست + 🐳 Docker
+- 🔐 دو حالت نصب: عادی / Obfuscated (رمزگذاری رشته‌ها، بدون eval — روی Workers واقعاً اجرا می‌شود)
+- 🔑 رمز مدیریت تصادفی برای هر نصب (به‌جای `admin` ثابت)
+- 🩺 چک سلامت بعد از نصب و تشخیص خطای 1101 + فعال‌سازی لاگ ورکر
+- 📊 داشبورد مدیریت ورکرها
+- ⚡ API نسخه ۱ + 🧪 ۱۸ تست + 🐳 Docker
 
 ## 📋 پنل‌ها
 
-| # | پنل | شناسه | UUID | SUBNAME | Obfuscated |
-|---:|------|-------|------|---------|:---:|
-| 1 | نهان | `nahan` | ✅ | ❌ | ✅ |
-| 2 | ادج‌تانل | `edge` | ✅ | ❌ | ✅ |
-| 3 | سی‌اف‌نیو | `cfnew` | ✅ | ❌ | ✅ |
-| 4 | ایدی‌تانل | `edgtun` | ✅ | ❌ | ✅ |
-| 5 | فاکس‌کلاود | `fox` | ✅ | ❌ | ✅ |
-| 6 | وی‌تی‌پنل | `vtpanel` | ✅ | ❌ | ❌ |
-| 7 | نواوا | `nova` | ✅ | ✅ | ✅ |
-| 8 | آی‌ام‌سی‌اف | `amcf` | ✅ | ❌ | ✅ |
-| 9 | v2ray | `v2ray` | ❌ | ❌ | ❌ |
+| # | پنل | شناسه | منبع | بایندینگ |
+|---:|------|-------|------|---------|
+| 1 | نهان | `nahan` | itsyebekhe/nahan | D1 `IOT_DB` |
+| 2 | ادج‌تانل | `edge` | cmliu/edgetunnel | KV `KV` |
+| 3 | سی‌اف‌نیو | `cfnew` | byjoey/cfnew | KV `C` |
+| 4 | ایدی‌تانل | `edgtun` | 6Kmfi6HP/EDtunnel | — |
+| 5 | فاکس‌کلاود | `fox` | code3-dev/foxcloud | — |
+| 6 | وی‌تی‌پنل | `vtpanel` | bayueqi/ZQ-VTPanel | KV `JKPanel` |
+| 7 | نواوا | `nova` | IRNova/NovaWorker | KV `KV` |
+| 8 | آی‌ام‌سی‌اف | `amcf` | amclubs/am-cf-tunnel | KV `amclubs` |
+| 9 | v2ray | `v2ray` | vfarid/v2ray-worker | KV `settings` |
+
+حالت Obfuscated برای همه پنل‌ها در دسترس است؛ برای باندل‌های خیلی بزرگ (EdgeTunnel و Nova) به‌خاطر سقف CPU ورکر، نصب به‌صورت عادی انجام و در لاگ اعلام می‌شود.
 
 ---
 
@@ -68,20 +70,16 @@ chmod +x install.sh
 ./install.sh
 ```
 
-جریان: توکن → انتخاب پنل ۱-۹ → حالت (۱ عادی / ۲ Obfuscated) → SUBNAME برای Nova → دیپلوی
+جریان: توکن → انتخاب پنل ۱-۹ → حالت (۱ عادی / ۲ Obfuscated) → دیپلوی
 
 | حالت | توضیح |
 |------|-------|
 | `1` عادی | بدون رمزنگاری |
-| `2` Obfuscated | کلید ۱۶ رقمی + AES-GCM — کلید در پاسخ نمایش داده می‌شود |
+| `2` Obfuscated | رمزگذاری رشته‌های کد و حذف کامنت‌ها در سرور |
 
 خطاها با `Code / Category` نمایش داده می‌شوند (`AUTH_ERROR` → توکن را دوباره بسازید، `RATE_LIMIT_ERROR` → صبر کنید، `QUOTA_ERROR` → Worker حذف کنید).
 
 </details>
-
-**۳. تلگرام**
-
-[@cf-installer-bot](https://t.me/Cf_Arshia_Bot) → `/token` → `/deploy` → `/workers` → `/delete`
 
 ---
 
@@ -89,10 +87,13 @@ chmod +x install.sh
 
 | دسترسی | سطح |
 |--------|-----|
-| Account → Workers | Edit |
-| Zone → Workers | Edit |
-| Account → D1 / KV | Edit |
+| Account → Workers Scripts | Edit |
+| Account → Workers KV Storage | Edit |
+| Account → D1 | Edit |
+| Account → Account Settings | Read |
 | User → User Details | Read |
+
+توکن فقط برای همان درخواست استفاده می‌شود و هیچ‌جا ذخیره نمی‌شود.
 
 https://dash.cloudflare.com/profile/api-tokens
 
@@ -105,7 +106,6 @@ https://dash.cloudflare.com/profile/api-tokens
 | `index.html` | فرانت‌اند |
 | `dashboard.html` | داشبورد مدیریت |
 | `worker-backend.js` | بک‌اند `/v1/*` |
-| `bot.js` | ربات تلگرام |
 | `install.sh` | CLI |
 | `sw.js` + `manifest.json` | PWA |
 | `docker-compose.yml` | لوکال |
@@ -121,7 +121,9 @@ https://dash.cloudflare.com/profile/api-tokens
 | `POST /v1/list-workers` | لیست ورکرها |
 | `POST /v1/delete-worker` | حذف |
 | `POST /v1/get-subdomain` | ساب‌دامین |
-| `POST /v1/cf` / `POST /v1/github` | پراکسی |
+| `POST /v1/panel-source` | دانلود کد پنل |
+| `POST /v1/obfuscate` | Obfuscation کد |
+| `POST /v1/cf` / `POST /v1/github` | پراکسی محدود |
 
 > مسیرهای قدیمی با `308` به `/v1` ریدایرکت می‌شوند.
 
@@ -144,7 +146,7 @@ https://dash.cloudflare.com/profile/api-tokens
 <details>
 <summary>🔒 Obfuscation پیشرفته</summary>
 
-کلید ۱۶ رقمی → مشتق AES-256 با `PBKDF2` → رمزنگاری `AES-GCM` → wrapper خودرمزگشا. در `worker-backend.js`, `index.html`, `bot.js` پیاده‌سازی شده، fallback به `javascript-obfuscator`.
+کامنت‌ها حذف و رشته‌های کد به فراخوانی دیکدر XOR تبدیل می‌شوند؛ ماژول خروجی معتبر و بدون `eval` است (نسخه قبلی با AES-GCM + eval روی Workers اجرا نمی‌شد). پیاده‌سازی در `worker-backend.js` است و فرانت‌اند از `POST /v1/obfuscate` استفاده می‌کند.
 
 </details>
 
@@ -153,12 +155,12 @@ https://dash.cloudflare.com/profile/api-tokens
 
 ```bash
 # Docker
-docker compose up --build  # :8080 frontend, :8787 API, :8789 bot
+docker compose up --build  # :8080 frontend, :8787 API
 
 # بدون Docker
 npm install
 npm run dev     # wrangler dev --local
-npm test        # 11 tests
+npm test        # 18 tests
 ```
 
 </details>
@@ -166,9 +168,10 @@ npm test        # 11 tests
 <details>
 <summary>🚀 استقرار خودکار (CI)</summary>
 
-`.github/workflows/deploy.yml` روی `push` به `main` → `npm test` → `wrangler deploy`.
+- `.github/workflows/ci.yml` روی هر push و PR: `npm ci` → بررسی سینتکس → تست‌ها → dry-run دیپلوی بک‌اند.
+- `.github/workflows/deploy.yml` فقط دستی (workflow_dispatch) بک‌اند را دیپلوی می‌کند.
 
-Secrets: `CF_API_TOKEN` / `CF_ACCOUNT_ID` در `Settings → Secrets → Actions`.
+Secrets برای دیپلوی دستی: `CF_API_TOKEN` / `CF_ACCOUNT_ID` در `Settings → Secrets → Actions`.
 
 </details>
 
@@ -178,7 +181,7 @@ Secrets: `CF_API_TOKEN` / `CF_ACCOUNT_ID` در `Settings → Secrets → Actions
 
 | مشکل | راه‌حل |
 |------|--------|
-| دکمه‌ها نیست | `Ctrl+F5` — SW v9 |
+| دکمه‌ها نیست | `Ctrl+F5` — SW v10 |
 | `AUTH_ERROR` | توکن را دوباره بسازید |
 | `QUOTA_ERROR` | از داشبورد Worker حذف کنید |
 
@@ -192,7 +195,9 @@ Secrets: `CF_API_TOKEN` / `CF_ACCOUNT_ID` در `Settings → Secrets → Actions
 
 ## 🆕 تغییرات
 
-**v7.0.0** — API v1, Obfuscation ۱۶ رقمی, داشبورد, تست, Docker, CI, خطای دسته‌بندی‌شده, PWA
+**v8.0.0** — حذف ربات تلگرام از پروژه، Obfuscation واقعی و قابل‌اجرا روی Workers، رمز مدیریت تصادفی، اصلاح منبع Nova/EDtunnel/Nahan و بایندینگ VTPanel، لایسنس MIT، CI واقعی، آپدیت wrangler 4 و vitest 5
+
+**v7.0.0** — API v1, داشبورد, تست, Docker, خطای دسته‌بندی‌شده, PWA
 
 **v6.0.2** — SW refresh
 
@@ -202,6 +207,6 @@ Secrets: `CF_API_TOKEN` / `CF_ACCOUNT_ID` در `Settings → Secrets → Actions
 
 ## 📄 لایسنس
 
-MIT — [idvdjd8388](https://github.com/idvdjd8388)
+[MIT](./LICENSE) — [idvdjd8388](https://github.com/idvdjd8388) و مشارکت‌کنندگان
 
 <p align="center"><sub>⚡️ PRها خوش‌آمدند!</sub></p>

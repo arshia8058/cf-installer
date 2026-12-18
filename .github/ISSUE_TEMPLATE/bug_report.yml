@@ -10,8 +10,8 @@ body:
     id: version
     attributes:
       label: "نسخه (Version)"
-      description: "مثلاً v6.0.2 یا commit hash"
-      placeholder: "v6.0.2"
+      description: "مثلاً v8.0.0 یا commit hash"
+      placeholder: "v8.0.0"
     validations:
       required: true
   - type: dropdown
@@ -21,7 +21,6 @@ body:
       options:
         - "worker-backend.js (/deploy, /list-workers, ...)"
         - "index.html (فرانت‌اند)"
-        - "bot.js (ربات تلگرام)"
         - "install.sh (CLI)"
         - "dashboard.html"
         - "دیگر"
