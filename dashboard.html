@@ -69,7 +69,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 <div class="toast" id="toast"></div>
 
 <script>
-const BACKEND='https://cf-installer-backend.cf-installer.workers.dev';
+const BACKEND='https://cf-installer-backend.hsdoebc.workers.dev';
 const $=id=>document.getElementById(id);
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}

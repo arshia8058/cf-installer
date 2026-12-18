@@ -6,7 +6,7 @@ Y='\033[0;33m'
 C='\033[0;36m'
 W='\033[1;37m'
 NC='\033[0m'
-BACKEND="https://cf-installer-backend.cf-installer.workers.dev"
+BACKEND="https://cf-installer-backend.hsdoebc.workers.dev"
 
 clear 2>/dev/null || true
 echo -e "${C}╔════════════════════════════════════╗${NC}"
