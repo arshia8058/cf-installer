@@ -263,7 +263,9 @@ function looksLikeWorkerCode(code) {
   if (/^\s*<!doctype html/i.test(code) || /^\s*<html/i.test(code)) return false;
   // A single-module upload cannot resolve relative imports.
   if (/^\s*import\s[^'"]*['"]\.\.?\//m.test(code) || /^\s*export\s[^'"]*from\s+['"]\.\.?\//m.test(code)) return false;
-  return /export\s+default|addEventListener\s*\(\s*['"]fetch['"]/.test(code);
+  // Bundled/obfuscated panels often end with `export { x as default }`
+  // (EDtunnel, Nahan, FoxCloud, v2ray-worker) instead of `export default`.
+  return /export\s+default|export\s*\{[^}]*\bas\s+default\b|addEventListener\s*\(\s*['"]fetch['"]/.test(code);
 }
 
 async function downloadPanelCode(panel) {

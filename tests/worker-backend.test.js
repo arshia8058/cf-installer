@@ -263,6 +263,16 @@ describe('deploy flow (mocked Cloudflare)', () => {
   });
 });
 
+describe('panel source download', () => {
+  it('accepts bundled panels ending in export { x as default }', async () => {
+    const bundled = `const handler = { async fetch() { return new Response('${'x'.repeat(220)}'); } };\nexport{handler as default};`;
+    mockCloudflare({ panelCode: bundled });
+    const res = await worker.fetch(jsonReq('/v1/panel-source', { panelType: 'edgtun' }));
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe(bundled);
+  });
+});
+
 describe('obfuscate endpoint', () => {
   it('transforms code and preserves behaviour', async () => {
     const res = await worker.fetch(jsonReq('/v1/obfuscate', { code: PANEL_CODE }));
